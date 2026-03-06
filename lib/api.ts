@@ -108,3 +108,59 @@ export const moodApi = {
         body: JSON.stringify(data),
     }),
 };
+
+export const visionBoardApi = {
+    // Boards
+    getBoards: (token: string) =>
+        apiRequest('/vision-board/boards', {
+            headers: { 'Authorization': `Bearer ${token}` },
+        }),
+
+    createBoard: (name: string, token: string) =>
+        apiRequest('/vision-board/boards', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ name }),
+        }),
+
+    deleteBoard: (boardId: string, token: string) =>
+        apiRequest(`/vision-board/boards/${boardId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` },
+        }),
+
+    // Images
+    getBoardWithImages: (boardId: string, token: string) =>
+        apiRequest(`/vision-board/boards/${boardId}/images`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        }),
+
+    uploadImage: async (boardId: string, file: File, token: string) => {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch(
+            `${API_BASE_URL}/vision-board/boards/${boardId}/upload`,
+            {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData,
+            }
+        );
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            const message = error.error?.message || 'Upload failed';
+            throw new Error(message);
+        }
+
+        return response.json();
+    },
+
+    removeImage: (boardId: string, imageId: string, token: string) =>
+        apiRequest(`/vision-board/boards/${boardId}/images/${imageId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` },
+        }),
+};
+
